@@ -1,8 +1,7 @@
 import { Router } from "express"
-import { registerUser } from "../controllers/usersControllers.js"
-
+import { registerUser, loginUser } from "../controllers/usersControllers.js"
 const usersRouter = Router()
 
 usersRouter.post("/register", registerUser)
-
+usersRouter.post("/login", loginUser)
 export { usersRouter }

@@ -1,7 +1,9 @@
 import bcrypt from "bcryptjs"
 import { User } from "../models/userModel.js"
-import { registerSchema } from "../validators/userValidators.js"
 import { successResponse, errorResponse } from "../utils/index.js"
+import jwt from "jsonwebtoken"
+import { registerSchema, loginSchema } from "../validators/userValidators.js"
+
 
 const registerUser = async (req, res, next) => {
   try {
@@ -33,5 +35,36 @@ const registerUser = async (req, res, next) => {
     next(error)
   }
 }
+const loginUser = async (req, res, next) => {
+  try {
+    const result = loginSchema.safeParse(req.body)
 
-export { registerUser }
+    if (!result.success) {
+      const errors = result.error.issues.map((issue) => issue.message)
+      return res.status(400).json(errorResponse("Datos inválidos", errors))
+    }
+
+    const { email, password } = result.data
+
+    const user = await User.findOne({ email })
+    if (!user) {
+      return res.status(401).json(errorResponse("Credenciales incorrectas"))
+    }
+
+    const passwordMatches = await bcrypt.compare(password, user.password)
+    if (!passwordMatches) {
+      return res.status(401).json(errorResponse("Credenciales incorrectas"))
+    }
+
+    const token = jwt.sign(
+      { id: user._id, email: user.email },
+      process.env.JWT_SECRET,
+      { expiresIn: "1h" }
+    )
+
+    res.json(successResponse({ token }, "Inicio de sesión exitoso"))
+  } catch (error) {
+    next(error)
+  }
+}
+export { registerUser, loginUser }
