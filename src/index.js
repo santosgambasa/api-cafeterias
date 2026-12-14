@@ -1,6 +1,7 @@
 import express from "express"
 import cors from "cors"
 import dotenv from "dotenv"
+import { usersRouter } from "./routes/usersRouter.js"
 import { connectMongoDb } from "./config/connectMongoDb.js"
 dotenv.config()
 
@@ -19,8 +20,7 @@ app.get("/", (req, res) => {
     }
   })
 })
-
-
+app.use("/users", usersRouter)
 
 
 const errorMiddleware = (err, req, res, next) => {
