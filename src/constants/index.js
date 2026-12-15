@@ -1,3 +1,10 @@
+const HTTP_MESSAGES = {
+  getErrorCafes: "No pudimos recuperar las cafeterías, inténtalo nuevamente...",
+  createErrorCafe: "No pudimos crear la cafetería, inténtalo nuevamente...",
+  patchErrorCafe: "No pudimos actualizar la cafetería, inténtalo nuevamente...",
+  deleteErrorCafe: "No pudimos borrar la cafetería, inténtalo nuevamente..."
+}
+
 const BARRIOS_CABA = [
   "Agronomía",
   "Almagro",
@@ -76,4 +83,4 @@ const PARTIDOS_GBA = [
   "Vicente López"
 ]
 
-export { BARRIOS_CABA, PARTIDOS_GBA }
+export { BARRIOS_CABA, PARTIDOS_GBA, HTTP_MESSAGES }
