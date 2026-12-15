@@ -200,4 +200,81 @@ const deleteCafe = async (req, res) => {
     )
   }
 }
-export { getCafes, getCafeById, postCafe, patchCafe, deleteCafe }
+const escapeRegex = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
+
+const filterCafes = async (req, res) => {
+  try {
+    const {
+      name,
+      neighborhood,
+      priceRange,
+      minRating,
+      results,
+      offset
+    } = req.query
+
+    const filters = {}
+
+    
+    if (name) {
+      filters.name = new RegExp(escapeRegex(name), "i")
+    }
+
+   
+    if (neighborhood) {
+      filters.neighborhood = new RegExp(`^${escapeRegex(neighborhood)}$`, "i")
+    }
+
+   
+    if (priceRange) {
+      const price = Number(priceRange)
+
+      if (![1, 2, 3].includes(price)) {
+        return res.status(400).json(
+          errorResponse("El rango de precio debe ser 1, 2 o 3")
+        )
+      }
+
+      filters.priceRange = price
+    }
+
+    if (minRating) {
+      const rating = Number(minRating)
+
+      if (Number.isNaN(rating) || rating < 0 || rating > 5) {
+        return res.status(400).json(
+          errorResponse("El puntaje mínimo debe ser un número entre 0 y 5")
+        )
+      }
+
+      filters.rating = { $gte: rating }
+    }
+
+    const limit = results ? Number(results) : 0
+    const skip = offset ? Number(offset) : 0
+
+    if (
+      !Number.isInteger(limit) || limit < 0 ||
+      !Number.isInteger(skip) || skip < 0
+    ) {
+      return res.status(400).json(
+        errorResponse("results y offset deben ser números enteros positivos")
+      )
+    }
+
+    const cafes = await Cafe.find(filters)
+      .limit(limit)
+      .skip(skip)
+
+    return res.json(
+      successResponse(cafes, "Cafeterías filtradas con éxito")
+    )
+  } catch (error) {
+    console.log(error)
+
+    return res.status(500).json(
+      errorResponse(HTTP_MESSAGES.getErrorCafes, error.message)
+    )
+  }
+}
+export { filterCafes, getCafes, getCafeById, postCafe, patchCafe, deleteCafe }

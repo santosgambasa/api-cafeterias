@@ -1,9 +1,9 @@
 import { Router } from "express"
-import { getCafes, getCafeById, postCafe, patchCafe, deleteCafe} from "../controllers/cafesControllers.js"
+import { filterCafes, getCafes, getCafeById, postCafe, patchCafe, deleteCafe} from "../controllers/cafesControllers.js"
 
 const cafesRouter = Router()
 
-
+cafesRouter.get("/search", filterCafes)
 cafesRouter.get("/", getCafes)
 cafesRouter.get("/:id", getCafeById)
 cafesRouter.post("/", postCafe)
