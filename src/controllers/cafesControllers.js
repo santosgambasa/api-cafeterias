@@ -100,5 +100,104 @@ const postCafe = async (req, res) => {
     )
   }
 }
+const patchCafe = async (req, res) => {
+  try {
+    const { id } = req.params
 
-export { getCafes, getCafeById, postCafe }
+    if (!mongoose.isValidObjectId(id)) {
+      return res.status(400).json(
+        errorResponse("ID inválido, debería ser en formato ObjectId")
+      )
+    }
+
+    const validation = cafeSchema.partial().safeParse(req.body)
+
+    if (!validation.success) {
+      const errors = validation.error.issues.map(e => ({
+        origin: e.path[0],
+        message: e.message
+      }))
+
+      return res.status(400).json(
+        errorResponse("Error de validación", errors)
+      )
+    }
+
+    if (Object.keys(validation.data).length === 0) {
+      return res.status(400).json(
+        errorResponse("Debes enviar al menos un campo para actualizar")
+      )
+    }
+
+    if (validation.data.name) {
+      const foundCafe = await Cafe.findOne({
+        name: validation.data.name,
+        _id: { $ne: id }
+      })
+
+      if (foundCafe) {
+        return res.status(409).json(
+          errorResponse("Ya existe otra cafetería con ese nombre")
+        )
+      }
+    }
+
+    const updatedCafe = await Cafe.findByIdAndUpdate(
+      id,
+      validation.data,
+      { new: true, runValidators: true }
+    )
+
+    if (!updatedCafe) {
+      return res.status(404).json(
+        errorResponse("La cafetería no se encuentra en nuestra base de datos")
+      )
+    }
+
+    return res.json(
+      successResponse(updatedCafe, "Cafetería actualizada con éxito")
+    )
+  } catch (error) {
+    console.log(error)
+
+    if (error.name === "ValidationError") {
+      return res.status(400).json(
+        errorResponse("Error de validación de Mongoose", error.message)
+      )
+    }
+
+    return res.status(500).json(
+      errorResponse(HTTP_MESSAGES.patchErrorCafe, error.message)
+    )
+  }
+}
+const deleteCafe = async (req, res) => {
+  try {
+    const { id } = req.params
+
+    if (!mongoose.isValidObjectId(id)) {
+      return res.status(400).json(
+        errorResponse("ID inválido, debería ser en formato ObjectId")
+      )
+    }
+
+    const deletedCafe = await Cafe.findByIdAndDelete(id)
+
+    if (!deletedCafe) {
+      return res.status(404).json(
+        errorResponse("La cafetería no se encuentra en nuestra base de datos")
+      )
+    }
+
+    return res.json(
+      successResponse(deletedCafe, "Cafetería borrada con éxito")
+    )
+  } catch (error) {
+    console.log(error)
+
+    return res.status(500).json(
+      errorResponse(HTTP_MESSAGES.deleteErrorCafe, error.message)
+    )
+  }
+}
+export { getCafes, getCafeById, postCafe, patchCafe, deleteCafe }
